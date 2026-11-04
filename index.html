@@ -489,7 +489,7 @@ details[open] > summary.sub-summary::before{ content:'▾'; }
             <div class="field"><label>Ligs crossing the other way (optional)<span class="hint" tabindex="0" aria-label="Help">?<span class="bubble">Only fill this in if some crossties run across the LONGER face instead of the shorter one (e.g. Type C: 3 cross the short face, 1 crosses the long face — enter 3 above and 1 here). Leave at 0 if all your crossties run the same way, which covers most cases.</span></span></label><input type="number" id="colLigQtyOther" value="0"></div>
           </div>
           <div class="grid4" style="margin-top:12px;">
-            <div class="field"><label>Additional closed ties per level (optional)<span class="hint" tabindex="0" aria-label="Help">?<span class="bubble">Only for configurations with a second concentric closed tie (not just open crossties) — common once a column has enough bars to need one, e.g. Type C/D/F style details. Uses the Lig bar selected above.</span></span></label><input type="number" id="colExtraClosedTieQty" value="0"></div>
+            <div class="field"><label>Additional closed ties per level (optional)<span class="hint" tabindex="0" aria-label="Help">?<span class="bubble">Only for configurations with a second concentric closed tie (not just open crossties) — common once a column has enough bars to need one, e.g. Type C/D/F style details. Uses the Tie bar selected above.</span></span></label><input type="number" id="colExtraClosedTieQty" value="0"></div>
             <div class="field"><label>Perimeter of each additional closed tie (mm)<span class="hint" tabindex="0" aria-label="Help">?<span class="bubble">Measure this directly off the cross-section drawing — it depends on exactly which bars that inner tie wraps around, which isn't something the app can work out on its own.</span></span></label><input type="number" id="colExtraClosedTiePerimeterMm" value="0"></div>
           </div>
           <div id="colTieSpacingWarn"></div>
@@ -1088,7 +1088,7 @@ function calculateColumnReinforcement(c) {
     ? c.tiePerimeterOverrideM
     : 2 * ((c.width - 2 * c.cover) + (c.depth - 2 * c.cover)) + hookAllowanceM(c.tieBar);
   const tieLength = tiePerimeter * tieCount;
-  const tieWeight = tieLength * (steelWeightLookup[c.tieBar] || 0);
+  const mainTieWeight = tieLength * (steelWeightLookup[c.tieBar] || 0);
 
   // FIXED: ligs cross the SHORTER dimension of the section (connecting the
   // bars on the longer faces across the short side) — it used to always use
@@ -1101,8 +1101,8 @@ function calculateColumnReinforcement(c) {
   // on exactly which bars it wraps, which the app can't derive on its own, so it's a
   // direct measured entry rather than computed from width/depth like the main tie.
   const extraClosedTieLength = (c.extraClosedTiePerimeterM||0) * tieCount * (c.extraClosedTieQty||0);
-  const extraClosedTieWeight = extraClosedTieLength * (steelWeightLookup[c.ligBar] || 0);
-  const ligWeight = (ligLength + ligLengthOther) * (steelWeightLookup[c.ligBar] || 0) + extraClosedTieWeight;
+  const extraClosedTieWeight = extraClosedTieLength * (steelWeightLookup[c.tieBar] || 0); const tieWeight = mainTieWeight + extraClosedTieWeight;
+  const ligWeight = (ligLength + ligLengthOther) * (steelWeightLookup[c.ligBar] || 0);
 
   const reoWeightFromBars = longWeight1 + longWeight2 + tieWeight + ligWeight;
   const reoRateEstimated = safeDiv(reoWeightFromBars, c.volumePerColumn);
