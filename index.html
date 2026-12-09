@@ -2003,6 +2003,7 @@ function calcWalls(){
     eoCosts, additionalCustomElements,
   };
   const result = calculateWallsCostPerM2(w, costDict);
+  result.dowelWeight = dowelWeight;
 
   const wReady = area > 0 && thickness > 0 && numPanels > 0 && avgPanelHeight > 0;
   markFieldFilled('wArea', area > 0);
@@ -2032,11 +2033,13 @@ function calcWalls(){
   const extraSteelKg = parseFloat($('wExtraSteelKg').value)||0;
   const reinfRows = [
     ['Reo Rate', reoRateKgTotal], ['Bars (H+V)', barsTotal], ['Mesh', meshWeightTotal],
-    ['Trimer Bar', trimerTotal], ['U-Bar', uBarTotal], ['Additional Reinforcement', extraSteelKg], ['Dowels', dowelWeight],
+    ['Trimer Bar', trimerTotal], ['U-Bar', uBarTotal], ['Additional Reinforcement', extraSteelKg],
   ];
+  // Panel reinforcement only. Dowels are fixings: priced under Dowels & Connections.
+  const totalSteelKg = reinfRows.reduce((sum, [, kg]) => sum + kg, 0);
   $('wReinfBreakdownTable').innerHTML = `<tr><th>Component</th><th style="text-align:right;">kg/m²</th><th style="text-align:right;">Total (kg)</th></tr>` +
     reinfRows.map(([label,kg])=>`<tr><td>${label}</td><td class="num">${(area>0?kg/area:0).toFixed(2)}</td><td class="num">${kg.toFixed(2)}</td></tr>`).join('') +
-    `<tr class="total"><td>Total steel</td><td class="num">${(area>0?(barsTotal+meshWeightTotal+trimerTotal+uBarTotal+reoRateKgTotal+extraSteelKg)/area:0).toFixed(2)}</td><td class="num">${(barsTotal+meshWeightTotal+trimerTotal+uBarTotal+reoRateKgTotal+extraSteelKg).toFixed(2)}</td></tr>`;
+    `<tr class="total"><td>Total steel</td><td class="num">${(area>0?totalSteelKg/area:0).toFixed(2)}</td><td class="num">${totalSteelKg.toFixed(2)}</td></tr>`;
   return result;
 }
 const wallsInputIds = ['wArea','wThickness','wNumPanels','wAvgPanelHeight','wConcreteType',
@@ -2083,6 +2086,7 @@ $('wAddToSummary').addEventListener('click', async (e)=>{
       'Number of Sections': wallSections.length,
       ...sectionInputs,
       'Reo Rate (kg/m³)': $('wReoRate').value, 'Dowels': $('wDowelsEnabled').value,
+      'Dowel Weight (kg, whole group)': (result.dowelWeight||0).toFixed(2),
       'Waste % — Concrete': $('wWasteConcrete').value, 'Waste % — Steel (H+V)': $('wWasteSteel').value,
       'Waste % — Trimer Bar': $('wWasteTrimmer').value, 'Waste % — Mesh': $('wWasteMesh').value,
       'Waste % — U-Bar': $('wWasteUBar').value, 'Waste % — Reo Rate': $('wWasteReoRate').value,
